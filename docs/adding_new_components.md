@@ -1,5 +1,5 @@
 # Adding New Components
-  
+
 ## Checklist
 
 Every new `react-uswds` component needs the following:
@@ -32,25 +32,25 @@ Pay special attention to:
 - Require props that are fundamental to the element (such as `id` and `name` for a form input), even if they aren't necessarily "required" HTML attributes. - Make all other props optional.
 - Avoid [conflicting boolean props](https://spicefactory.co/blog/2019/03/26/how-to-avoid-the-boolean-trap-when-designing-react-components/). When props are mutually exclusive you likely need to use an enum prop instead. See `<Button />`.
 - Extend the standard HTML attributes as props for the primary element in the component. For example, see how a form has its own props and also extends the `HTMLFormElement`
-  
+
 ```javascript
   interface FormProps {
     children: React.ReactNode,
     big: boolean
   }
-  
+
   export const Form = (
     props: FormProps & JSX.IntrinsicElements['form']
   ): React.ReactElement =>
-  ```
+```
 
 There is a significant difference between thinking about the component props in `react-uswds` versus in application code, where all the likely prop values are known and where the domain is well understood. We don't know all the potential ways our components will be used. We want to allow a consumer to use a variety of HTML attributes, including `aria-` values, additional CSS classes, , and custom event handlers. This is why the library uses [spread attributes](https://reactjs.org/docs/jsx-in-depth.html#spread-attributes) for the basic HTML element props in each component. This allows us to be more expansive with the allowable props while still maintaining type safety with Typescript.
- 
+
 ### State
 
 - Group state declarations and hooks at the top of the component function. Make it easy to see how state is being used in the component.
 - When using [`useState`](https://reactjs.org/docs/hooks-state.html), prefer [functional updates](https://reactjs.org/docs/hooks-reference.html#functional-updates). Object spread syntax is useful here.
-- Leave business logic/implementation details out of the component state.  Use props for this purpose instead. Anytime you find yourself using component `state` heavily, ask yourself if its something that should actually be tracked by the consumer (and passed in as props instead).
+- Leave business logic/implementation details out of the component state. Use props for this purpose instead. Anytime you find yourself using component `state` heavily, ask yourself if its something that should actually be tracked by the consumer (and passed in as props instead).
 
 ### Children
 
@@ -72,3 +72,12 @@ There is a significant difference between thinking about the component props in 
 - Components for a common gov tech use case - `Search`, `SocialLinks`
 - Components that render children - `Card`, `Header`, `Footer`
 - Components related to forms, especially form inputs - `DateInput`, `TextInput` `Checkbox`, `Label`
+
+## Controlled vs Uncontrolled Components
+
+By default, `react-uswds` aims to build library-agnostic components that track minimal internal state and rely on native HTML defaults and DOM control flow ([uncontrolled components](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components)).
+
+When consumers need to control component state or trigger internal actions programmatically, support both patterns cleanly:
+
+- **Controlled props:** Accept optional value/change props (or state callbacks) without breaking uncontrolled usage when those props are omitted.
+- **Imperative handles (`ref` prop + `useImperativeHandle`):** Accept `ref` directly as a standard prop ([React 19 `ref` as a prop](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop)) rather than wrapping new components with `forwardRef` (deprecated; see [#2599](https://github.com/trussworks/react-uswds/issues/2599) for refactoring existing components), and expose only the necessary imperative methods or DOM references via [`useImperativeHandle`](https://react.dev/reference/react/useImperativeHandle) so consumers can interact with component internals when needed.
