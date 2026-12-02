@@ -72,3 +72,12 @@ There is a significant difference between thinking about the component props in 
 - Components for a common gov tech use case - `Search`, `SocialLinks`
 - Components that render children - `Card`, `Header`, `Footer`
 - Components related to forms, especially form inputs - `DateInput`, `TextInput` `Checkbox`, `Label`
+
+## Controlled vs Uncontrolled Components
+
+By default, `react-uswds` aims to build library-agnostic components that track minimal internal state and rely on native HTML defaults and DOM control flow ([uncontrolled components](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components)).
+
+When consumers need to control component state or trigger internal actions programmatically, support both patterns cleanly:
+
+- **Controlled props:** Accept optional value/change props (or state callbacks) without breaking uncontrolled usage when those props are omitted.
+- **Imperative handles (`forwardRef` + `useImperativeHandle`):** Wrap the component with [`forwardRef`](https://react.dev/reference/react/forwardRef) and expose only the necessary imperative methods or DOM references via [`useImperativeHandle`](https://react.dev/reference/react/useImperativeHandle) so consumers can interact with component internals when needed.
