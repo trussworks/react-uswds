@@ -1,0 +1,43 @@
+name: Determine whether tests are needed
+
+on:
+  workflow_call:
+    outputs:
+      needs-tests:
+        description: Whether to run Node tests and Happo
+        value: ${{ jobs.changes.outputs.needs-tests }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      needs-tests: ${{ steps.paths.outputs.needs-tests }}
+    steps:
+      - name: Check out pull request history
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check changed paths
+        id: paths
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          needs_tests=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git diff --no-renames --name-only -z "$BASE...$HEAD" -- > "$RUNNER_TEMP/changed-paths"
+            needs_tests=false
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                .all-contributorsrc|docs/*.md) continue ;;
+                */*) ;;
+                *.md) continue ;;
+              esac
+              needs_tests=true
+              break
+            done < "$RUNNER_TEMP/changed-paths"
+          fi
+          echo "needs-tests=$needs_tests" >> "$GITHUB_OUTPUT"
