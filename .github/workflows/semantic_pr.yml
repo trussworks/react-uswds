@@ -1,5 +1,20 @@
 name: Lint PR
 
+# SECURITY:
+# This workflow uses `pull_request_target` so that it can comment on PRs from forks.
+# GitHub blocks `pull_request_target` by default in public repos, so it runs under an Actions
+# policy exception (Settings > Actions > Policies) for this file **only**.
+#
+# This workflow runs from `main` with a write token, even for PRs from forks.
+#
+# Never update this workflow to do any of the following:
+# - check out or run code from the PR (`actions/checkout` of the head ref, installs, builds, tests)
+# - put PR data (title, body, branch name, outputs derived from them) inside a `run:` step
+# - add secrets, broaden `permissions`, or use actions not pinned to a commit SHA
+# Any step added here runs with those privileges.
+#
+# If we drop the PR comment steps, we should switch to `pull_request` and delete the `pull_request_target` policy.
+
 on:
   pull_request_target:
     types:
