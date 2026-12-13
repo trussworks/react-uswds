@@ -12,7 +12,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pr-changes:
+    uses: ./.github/workflows/pr-changes.yml
+
   happo:
+    needs: pr-changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
@@ -20,22 +24,26 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           fetch-depth: 100
       - name: Fetch main branch
-        if: github.ref != 'refs/heads/main'
+        if: needs.pr-changes.outputs.needs-tests == 'true' && github.ref != 'refs/heads/main'
         run: git fetch origin main:main
 
       - name: Set up Node.js
+        if: needs.pr-changes.outputs.needs-tests == 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: '.node-version'
           cache: 'npm'
 
       - name: Install dependencies
+        if: needs.pr-changes.outputs.needs-tests == 'true'
         run: npm ci
 
       - name: Build Storybook
+        if: needs.pr-changes.outputs.needs-tests == 'true'
         run: npm run build-storybook
 
       - name: Happo
+        if: needs.pr-changes.outputs.needs-tests == 'true'
         run: npm run happo-ci
         env:
           HAPPO_API_KEY: ${{ secrets.HAPPO_API_KEY }}
