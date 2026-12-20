@@ -140,7 +140,7 @@
     "prettier": "^3.2.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sass-embedded": "^1.86.0",
+    "sass-embedded": "^2.1.0",
     "simple-git-hooks": "^2.13.1",
     "storybook": "^10.0.5",
     "stylelint": "^18.2.0",
