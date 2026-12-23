@@ -50,6 +50,7 @@ export type ComboBoxProps = {
   disabled?: boolean
   onChange: (val?: string) => void
   assistiveHint?: string
+  'aria-describedby'?: string
   noResults?: string
   inputProps?: JSX.IntrinsicElements['input']
   selectProps?: JSX.IntrinsicElements['select']
@@ -104,6 +105,7 @@ const ComboBoxForwardRef: React.ForwardRefRenderFunction<
     disabled,
     onChange,
     assistiveHint,
+    'aria-describedby': ariaDescribedByProp,
     noResults,
     selectProps,
     inputProps,
@@ -362,6 +364,15 @@ const ComboBoxForwardRef: React.ForwardRefRenderFunction<
 
   const listID = `${id}--list`
   const assistiveHintID = assistiveHint && `${id}--assistiveHint`
+  const describedByIds = Array.from(
+    new Set(
+      [assistiveHintID, ariaDescribedByProp, inputProps?.['aria-describedby']]
+        .flatMap((value) => (value ? value.trim().split(/\s+/) : []))
+        .filter(Boolean)
+    )
+  )
+  const ariaDescribedBy =
+    describedByIds.length > 0 ? describedByIds.join(' ') : undefined
 
   const focusedItemIndex = state.focusedOption
     ? state.filteredOptions.findIndex((i) => i === state.focusedOption)
@@ -408,7 +419,7 @@ const ComboBoxForwardRef: React.ForwardRefRenderFunction<
         aria-owns={listID}
         aria-controls={listID}
         aria-autocomplete="list"
-        aria-describedby={assistiveHintID}
+        aria-describedby={ariaDescribedBy}
         aria-expanded={state.isOpen}
         aria-activedescendant={(state.isOpen && focusedItemId) || ''}
         id={id}

@@ -1791,6 +1791,79 @@ describe('ComboBox component', () => {
       expect(node).toHaveTextContent('Customized assistive hint')
     })
 
+    it('sets aria-describedby on the input when passed directly without assistiveHint', () => {
+      const { getByTestId } = render(
+        <ComboBox
+          id="favorite-fruit"
+          name="favorite-fruit"
+          options={fruitOptions}
+          onChange={vi.fn()}
+          aria-describedby="fruit-hint fruit-error"
+        />
+      )
+
+      expect(getByTestId('combo-box-input')).toHaveAttribute(
+        'aria-describedby',
+        'fruit-hint fruit-error'
+      )
+    })
+
+    it('combines assistiveHint id with aria-describedby passed directly', () => {
+      const { getByTestId } = render(
+        <ComboBox
+          id="favorite-fruit"
+          name="favorite-fruit"
+          options={fruitOptions}
+          onChange={vi.fn()}
+          assistiveHint="Customized assistive hint"
+          aria-describedby="fruit-hint fruit-error"
+        />
+      )
+
+      expect(getByTestId('combo-box-input')).toHaveAttribute(
+        'aria-describedby',
+        'favorite-fruit--assistiveHint fruit-hint fruit-error'
+      )
+    })
+
+    it('preserves and combines inputProps aria-describedby with assistiveHint and deduplicates ids', () => {
+      const { getByTestId } = render(
+        <ComboBox
+          id="favorite-fruit"
+          name="favorite-fruit"
+          options={fruitOptions}
+          onChange={vi.fn()}
+          assistiveHint="Customized assistive hint"
+          aria-describedby="fruit-hint"
+          inputProps={{
+            'aria-describedby': 'favorite-fruit--assistiveHint fruit-error',
+          }}
+        />
+      )
+
+      expect(getByTestId('combo-box-input')).toHaveAttribute(
+        'aria-describedby',
+        'favorite-fruit--assistiveHint fruit-hint fruit-error'
+      )
+    })
+
+    it('preserves inputProps aria-describedby when no assistiveHint is provided', () => {
+      const { getByTestId } = render(
+        <ComboBox
+          id="favorite-fruit"
+          name="favorite-fruit"
+          options={fruitOptions}
+          onChange={vi.fn()}
+          inputProps={{ 'aria-describedby': 'fruit-hint fruit-error' }}
+        />
+      )
+
+      expect(getByTestId('combo-box-input')).toHaveAttribute(
+        'aria-describedby',
+        'fruit-hint fruit-error'
+      )
+    })
+
     it('allows no results message to be customized', async () => {
       const { getByTestId } = render(
         <ComboBox
