@@ -44,7 +44,7 @@ export const AccordionItem = ({
       <Heading className={headingClasses}>
         <button
           type="button"
-          className="usa-accordion__button"
+          className={classnames('usa-accordion__button', className)}
           aria-expanded={expanded}
           aria-controls={id}
           data-testid={`accordionButton_${id}`}

@@ -362,7 +362,14 @@ describe('Accordion component', () => {
     ]
 
     it('passes the class onto the given AccordionItem element', () => {
-      const { getByTestId } = render(<Accordion items={customTestItems} />)
+      const { getByRole, getByTestId } = render(
+        <Accordion items={customTestItems} />
+      )
+      const button = getByRole('button', { name: 'First Amendment' })
+      expect(button).toHaveClass(
+        'usa-accordion__button',
+        'myCustomAccordionItem'
+      )
       expect(getByTestId(`accordionItem_${testItems[0].id}`)).toHaveClass(
         'myCustomAccordionItem'
       )
